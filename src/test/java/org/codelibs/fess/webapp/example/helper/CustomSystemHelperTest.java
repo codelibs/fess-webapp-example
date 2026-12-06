@@ -101,11 +101,16 @@ public class CustomSystemHelperTest extends UnitWebappTestCase {
                 return "cool";
             }
         });
+        // Since 15.10 SystemHelper#init() also checks the cipher key and the initial password, but only in the
+        // webapp process, and the password check needs the passwordHashHelper component that this minimal
+        // container does not register. Run as a crawler process so that those two checks are skipped.
+        System.setProperty("fess.crawler.process", "true");
         super.setUp(testInfo);
     }
 
     @Override
     public void tearDown(final TestInfo testInfo) throws Exception {
+        System.clearProperty("fess.crawler.process");
         ComponentUtil.setFessConfig(null);
         super.tearDown(testInfo);
     }
